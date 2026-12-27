@@ -33,6 +33,10 @@ type ItemVisitaRelatorio = {
   trouxe_licao: boolean;
 };
 
+type VisitaRelatorioRow = Pick<ItemVisitaRelatorio, "id" | "data_visita" | "trouxe_biblia" | "trouxe_licao"> & {
+  visitante: Pick<ItemVisitaRelatorio, "nome" | "quem_convidou" | "contato"> | Pick<ItemVisitaRelatorio, "nome" | "quem_convidou" | "contato">[] | null;
+};
+
 export function ModalRelatorioSecretaria({
   juvenis,
   onFechar,
@@ -80,7 +84,7 @@ export function ModalRelatorioSecretaria({
         .lte("data_visita", fim)
         .order("data_visita", { ascending: true });
 
-      const formatados: ItemVisitaRelatorio[] = (dataVisitas ?? []).map((v: any) => {
+      const formatados: ItemVisitaRelatorio[] = (dataVisitas as VisitaRelatorioRow[] | null ?? []).map((v) => {
         const infoVisitante = Array.isArray(v.visitante) ? v.visitante[0] : v.visitante;
         return {
           id: v.id,
@@ -165,7 +169,7 @@ export function ModalRelatorioSecretaria({
 
   // Exportar para CSV (Excel)
   const exportarCSV = () => {
-    let cabecalho = "Nome;Tipo;Presenças / Data;Freq (%);Lição;Bíblia;Pontos Totais;Convidado Por;Contato\n";
+    const cabecalho = "Nome;Tipo;Presenças / Data;Freq (%);Lição;Bíblia;Pontos Totais;Convidado Por;Contato\n";
     
     const linhasMembros = consolidado.map(
       (c) =>

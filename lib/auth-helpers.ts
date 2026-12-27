@@ -7,7 +7,6 @@
 export const USUARIOS_EMAILS: Record<string, string> = {
   tobias: "tobias.feitosa@gmail.com",
   bianca: "biviamorim@gmail.com",
-  cleide: "cleidemjsm@gmail.com",
 };
 
 /**

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import { useDarkMode } from "@/lib/use-dark-mode";
 
 type Juvenil = { id: number; nome: string };
 
@@ -69,7 +70,7 @@ export default function PremiacoesPage() {
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoRow[]>([]);
   const [premiacoes, setPremiacoes] = useState<PremiacaoRow[]>([]);
   const [carregando, setCarregando] = useState(true);
-  const [dark, setDark] = useState(true);
+  const { dark, alternarTema } = useDarkMode();
   const [verificandoAuth, setVerificandoAuth] = useState(true);
   const [logado, setLogado] = useState(false);
 
@@ -91,11 +92,6 @@ export default function PremiacoesPage() {
   }, [supabase, anoAtual]);
 
   useEffect(() => {
-    const estaEscuro = document.documentElement.classList.contains("dark");
-    setDark(estaEscuro);
-  }, []);
-
-  useEffect(() => {
     async function checar() {
       const { data } = await supabase.auth.getSession();
       setLogado(!!data.session);
@@ -103,19 +99,6 @@ export default function PremiacoesPage() {
     }
     checar();
   }, [supabase]);
-
-  const alternarTema = () => {
-    const root = document.documentElement;
-    const novo = !dark;
-    if (novo) {
-      root.classList.add("dark");
-      localStorage.setItem("tema-juvenis", "dark");
-    } else {
-      root.classList.remove("dark");
-      localStorage.setItem("tema-juvenis", "light");
-    }
-    setDark(novo);
-  };
 
   const rankingPorTrimestre = useMemo(() => {
     const resultado: Record<

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { resolverEmail, validarSenhaAmigavel } from "@/lib/auth-helpers";
 import { SecaoVisitantes } from "@/components/SecaoVisitantes";
@@ -10,21 +11,14 @@ import { LinhaJuvenilDesktop } from "@/components/LinhaJuvenilDesktop";
 import { CardJuvenilMobile } from "@/components/CardJuvenilMobile";
 import { ModalRelatorioSecretaria } from "@/components/ModalRelatorioSecretaria";
 import { SeletorSabados } from "@/components/SeletorSabados";
-import { obterSabadoPadrao, formatarSabadoExtenso, ehSabado } from "@/lib/date-helpers";
+import { LicaoDaSemana } from "@/components/LicaoDaSemana";
+import { obterSabadoPadrao, formatarSabadoExtenso } from "@/lib/date-helpers";
 import type { Juvenil, AvaliacaoRow, Criterio, Profile, Medalha } from "@/types";
 import { CRITERIOS, LABEL, SISTEMA_PONTOS, PONTUACAO_MAXIMA } from "@/types";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 const TEMPO_INATIVIDADE_MS = 30 * 60 * 1000; // 30 minutos (evita logout precoce durante a aula)
 const TEMPO_AVISO_MS = 2 * 60 * 1000; // 2 minutos de aviso prévio
-
-function hojeISO(): string {
-  const d = new Date();
-  const ano = d.getFullYear();
-  const mes = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${ano}-${mes}-${dia}`;
-}
 
 function formatarDataBR(iso: string): string {
   const [ano, mes, dia] = iso.split("-");
@@ -299,68 +293,38 @@ function LoginScreen() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 p-4">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 animate-pulse rounded-full bg-purple-600/20 blur-3xl" />
-        <div className="absolute -bottom-32 right-1/4 h-80 w-80 animate-pulse rounded-full bg-fuchsia-600/15 blur-3xl" style={{ animationDelay: "1.5s" }} />
-      </div>
-      <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
-
-      <div className="relative z-10 w-full max-w-sm">
-        <div className="animate-fade-in-lento relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900/90 to-slate-950/90 p-5 shadow-2xl backdrop-blur-xl">
-          <div className="absolute -top-px left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-purple-400 to-transparent" />
-          <div className="mb-4 flex justify-center">
-            <Image src="/soul-em-cristo.png" alt="Soul em Cristo" width={140} height={80} className="h-auto w-full max-w-[130px] drop-shadow-lg" priority />
-          </div>
-          <div className="mb-5 text-center">
-            <h1 className="text-xl font-black tracking-tight text-white">Bem-vindo(a) 👋</h1>
-            <p className="mt-1 text-xs font-medium text-slate-400">Entre pra fazer a chamada de hoje</p>
-          </div>
-          <form onSubmit={handleLogin} className="space-y-3">
-            <div>
-              <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-purple-300">E-mail</label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base">✉️</span>
-                <input type="text" value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="seu.email@gmail.com" autoComplete="email" required className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition-all focus:border-purple-400 focus:bg-white/10 focus:ring-2 focus:ring-purple-500/30" />
-              </div>
-            </div>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Senha</label>
-                <button
-                  type="button"
-                  onClick={() => setModalEsqueciAberto(true)}
-                  className="text-[10px] font-semibold text-purple-300 hover:text-purple-200 transition hover:underline"
-                >
-                  Esqueceu a senha?
-                </button>
-              </div>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base">🔒</span>
-                <input type={mostrarSenha ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite sua senha" autoComplete="current-password" required className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-11 text-sm text-slate-100 placeholder-slate-500 outline-none transition-all focus:border-fuchsia-400 focus:bg-white/10 focus:ring-2 focus:ring-fuchsia-500/30" />
-                <button type="button" onClick={() => setMostrarSenha(!mostrarSenha)} className="absolute right-3 top-1/2 -translate-y-1/2 text-base opacity-60 transition hover:opacity-100" aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}>
-                  {mostrarSenha ? "🙈" : "👁️"}
-                </button>
-              </div>
-            </div>
-            {erro && (
-              <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-950/40 px-3 py-2.5 text-xs font-medium text-red-300">
-                <span>⚠️</span><span>{erro}</span>
-              </div>
-            )}
-            <button type="submit" disabled={carregando} className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-purple-500/30 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-fuchsia-500/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100">
-              <span className="absolute inset-0 bg-gradient-to-r from-fuchsia-600 to-purple-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <span className="relative flex items-center justify-center gap-2">
-                {carregando ? (<><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />Entrando...</>) : (<>Entrar →</>)}
-              </span>
-            </button>
-          </form>
-          <p className="mt-4 text-center text-[10px] font-medium text-slate-500">Soul em Cristo • Avaliação de Juvenis</p>
+    <main className="juvenis-login">
+      <section className="login-story" aria-labelledby="explorar-titulo">
+        <Image src="/turma-exploradores.webp" alt="" fill priority sizes="(max-width: 800px) 100vw, 65vw" className="login-scene" />
+        <div className="story-copy">
+          <span className="club-label">SOUL+ EM CRISTO</span>
+          <h1 id="explorar-titulo">Tem uma nova<br />descoberta<br /><span>esperando você.</span></h1>
+          <p>Amizade, fé e um mundo de perguntas.<br />A próxima aventura começa com a nossa turma.</p>
         </div>
-      </div>
-      {modalEsqueciAberto && (
-        <ModalEsqueciSenha onFechar={() => setModalEsqueciAberto(false)} />
-      )}
+        <span className="paper-sticker sticker-yellow" aria-hidden="true">Bora explorar?</span>
+        <span className="paper-sticker sticker-coral" aria-hidden="true">Juntos é mais legal!</span>
+        <span className="story-edition">NOSSA TURMA · NOVAS DESCOBERTAS</span>
+      </section>
+
+      <section className="login-form-side" aria-labelledby="entrar-titulo">
+        <div className="login-form-card">
+          <div className="login-brand"><Image src="/soul-em-cristo.png" alt="Soul em Cristo" width={120} height={80} priority /><span>Um lugar para<br /><strong>crescer juntos.</strong></span></div>
+          <span className="form-eyebrow">QUE BOM TER VOCÊ AQUI</span>
+          <h2 id="entrar-titulo">Bora começar?</h2>
+          <p className="form-intro">Entre para acompanhar a turma, a lição da semana e cada nova conquista.</p>
+          <form onSubmit={handleLogin} className="youth-login-form">
+            <label htmlFor="login-email">E-mail</label>
+            <input id="login-email" type="text" value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="seu.email@gmail.com" autoComplete="email" required />
+            <div className="password-label"><label htmlFor="login-password">Senha</label><button type="button" onClick={() => setModalEsqueciAberto(true)}>Esqueceu a senha?</button></div>
+            <div className="password-input"><input id="login-password" type={mostrarSenha ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite sua senha" autoComplete="current-password" required /><button type="button" onClick={() => setMostrarSenha(!mostrarSenha)} aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}>{mostrarSenha ? "Ocultar" : "Mostrar"}</button></div>
+            {erro && <p role="alert" className="login-error">{erro}</p>}
+            <button type="submit" className="login-submit" disabled={carregando}>{carregando ? "Entrando..." : "Entrar →"}</button>
+          </form>
+          <p className="login-footnote">Cada encontro, uma descoberta.<br /><strong>Cada pessoa, parte da nossa história.</strong></p>
+        </div>
+        <div className="color-tabs" aria-hidden="true"><span /><span /><span /><span /></div>
+      </section>
+      {modalEsqueciAberto && <ModalEsqueciSenha onFechar={() => setModalEsqueciAberto(false)} />}
     </main>
   );
 }
@@ -459,7 +423,7 @@ function TrocarSenhaScreen({
                 {primeiroNome && (
                   <li className={`flex items-center gap-1.5 font-medium ${novaSenha.length > 0 && !novaSenha.toLowerCase().includes(primeiroNome.toLowerCase()) ? "text-emerald-400" : "text-slate-500"}`}>
                     <span>{novaSenha.length > 0 && !novaSenha.toLowerCase().includes(primeiroNome.toLowerCase()) ? "✓" : "○"}</span>
-                    <span>Não pode conter seu nome ("{primeiroNome}")</span>
+                    <span>Não pode conter seu nome (&quot;{primeiroNome}&quot;)</span>
                   </li>
                 )}
                 {confirmar.length > 0 && (
@@ -736,6 +700,7 @@ function ModalAvisoInatividade({ segundos, onContinuar }: { segundos: number; on
 
 export default function Home() {
   const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
 
   const [carregandoAuth, setCarregandoAuth] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -787,7 +752,7 @@ export default function Home() {
   const [mostrarAvisoInatividade, setMostrarAvisoInatividade] = useState(false);
   const mostrarAvisoInatividadeRef = useRef(false);
   const [segundosRestantes, setSegundosRestantes] = useState(Math.floor(TEMPO_AVISO_MS / 1000));
-  const ultimaAtividade = useRef(Date.now());
+  const ultimaAtividade = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const avaliacoesRef = useRef<Record<number, AvaliacaoRow>>({});
@@ -803,10 +768,10 @@ export default function Home() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("code")) {
-        window.location.href = `/redefinir-senha?${params.toString()}`;
+        router.replace(`/redefinir-senha?${params.toString()}`);
       }
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     let ativo = true;
@@ -837,7 +802,7 @@ export default function Home() {
       if (listaProfessores) {
         const mapa: Record<string, string> = {};
         (listaProfessores as { id: string; nome: string }[]).forEach((p) => {
-          mapa[p.id] = p.nome.split(" ")[0]; // Primeiro nome (ex: Bianca, Cleide, Tobias)
+          mapa[p.id] = p.nome.split(" ")[0]; // Primeiro nome do professor
         });
         setTodosProfiles(mapa);
       }
@@ -893,8 +858,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!profile || profile.must_change_password) return;
-    carregarJuvenis();
-  }, [profile, carregarJuvenis]);
+    let ativo = true;
+    const consulta = supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo").order("id");
+    consulta.then(({ data, error }: { data: Juvenil[] | null; error: { message: string } | null }) => {
+      if (!ativo) return;
+      if (error) { exibirErro("Erro ao carregar a lista de juvenis."); return; }
+      setJuvenis(data ?? []);
+    });
+    return () => { ativo = false; };
+  }, [profile, supabase, exibirErro]);
 
   useEffect(() => {
     if (!profile || profile.must_change_password || juvenis.length === 0) return;
@@ -916,7 +888,7 @@ export default function Home() {
       if (error || !data || data.length === 0) return;
 
       const somas: Record<number, number> = {};
-      (data as any[]).forEach((a) => {
+      (data as Pick<AvaliacaoRow, "juvenil_id" | Criterio>[]).forEach((a) => {
         const tot = calcularTotalLinha(a as AvaliacaoRow);
         somas[a.juvenil_id] = (somas[a.juvenil_id] ?? 0) + tot;
       });
@@ -1006,7 +978,7 @@ export default function Home() {
         if (pendenciasCountRef.current === 0) setStatusSalvamento("salvo");
         return;
       }
-      const updateParcial: Record<string, any> = {};
+      const updateParcial: Partial<Pick<AvaliacaoRow, Criterio | "atualizado_por">> = {};
       camposParaSalvar.forEach((c) => { updateParcial[c] = rowFinal[c]; });
       if (userId) {
         updateParcial["atualizado_por"] = userId;
@@ -1068,7 +1040,7 @@ export default function Home() {
       exibirErro("Não foi possível atualizar a presença de todos. Verifique sua conexão.");
       return;
     }
-    const payloadUpdate: Record<string, any> = todosPresentes
+    const payloadUpdate: Partial<Pick<AvaliacaoRow, Criterio | "atualizado_por">> = todosPresentes
       ? { presenca: false, pontualidade: false, participacao: false, estudo_licao: false, verso_aureo: false, biblia: false }
       : { presenca: true };
     if (userId) {
@@ -1137,7 +1109,7 @@ export default function Home() {
   if (carregando && juvenis.length === 0) return <SkeletonScreen />;
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-950 p-4 text-slate-100 sm:p-6">
+    <main className="juvenis-dashboard relative min-h-screen overflow-hidden p-4 sm:p-6">
       {/* Fundo decorativo */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
@@ -1156,12 +1128,10 @@ export default function Home() {
 
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* Header */}
-        <header className="mb-6 space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <header className="youth-dashboard-header mb-6 space-y-4">
+          <div className="youth-dashboard-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="bg-gradient-to-r from-white via-purple-100 to-fuchsia-200 bg-clip-text text-3xl font-black tracking-tight text-transparent sm:text-4xl">
-                Avaliação de Juvenis
-              </h1>
+              <p className="dashboard-eyebrow">SOUL+ EM CRISTO · NOSSA TURMA</p><h1 className="dashboard-title">Cada encontro,<br /><span>uma descoberta.</span></h1>
               <p className="mt-1 text-xs font-medium text-slate-400">
                 🎯 Pontuação máxima: <span className="font-bold text-purple-300">{PONTUACAO_MAXIMA} pontos</span>
               </p>
@@ -1236,6 +1206,8 @@ export default function Home() {
             </Link>
           </div>
         </header>
+
+        <LicaoDaSemana />
 
         {/* KPIs */}
         <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

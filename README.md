@@ -14,7 +14,19 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+
+## Calendário de lições de 2027
+
+O painel autenticado mostra o cartão de estudo e o calendário das 13 lições do primeiro trimestre. Os metadados estão em `lib/licoes.ts`, conferidos com o auxiliar para professores de 2027 (calendário na página impressa 7). Os textos completos do manual não são publicados pelo sistema.
+
+A semana de estudo é independente da data selecionada na chamada. A lição 1 começa em 26/12/2026 e é recapitulada em 02/01/2027. No sábado, o cartão destaca a aula de hoje e indica o estudo seguinte; no domingo, passa para a próxima lição. As datas do cartão seguem America/Sao_Paulo e são atualizadas a cada minuto e quando a página volta ao foco. Após 27/03/2027, o sistema informa que o trimestre foi concluído, mantendo o calendário disponível para consulta.
+
+Para verificar calendário, limites de semana e virada do ano:
+
+```bash
+npm test
+```
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

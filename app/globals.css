@@ -48,3 +48,114 @@ body {
 .animate-fade-in-bem-lento {
   animation: fade-in 2.2s ease-out both;
 }
+
+/* Soul+: papel, cor e descobertas. */
+.juvenis-login, .juvenis-dashboard {
+  --youth-ink: #173f46;
+  --youth-teal: #12665e;
+  --youth-coral: #d64c34;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+.juvenis-login { min-height: 100svh; display: grid; grid-template-columns: 1.4fr 1fr; background: #faf5e9; padding: 22px; gap: 22px; color: var(--youth-ink); }
+.login-story { position: relative; min-height: 700px; overflow: hidden; border-radius: 30px; background: #f8d674; isolation: isolate; }
+.login-scene { object-fit: cover; object-position: 62% bottom; z-index: -1; top: auto !important; height: 57% !important; mask-image: linear-gradient(to bottom, transparent, #000 35px); }
+.story-copy { position: relative; padding: 44px 38px; max-width: 500px; }
+.club-label { display: inline-block; background: #173f46; color: #fff8e9; padding: 10px 16px; border-radius: 8px; font-size: 12px; font-weight: 850; letter-spacing: .14em; transform: rotate(-3deg); }
+.story-copy h1 { font-size: clamp(36px, 4vw, 56px); line-height: 1.02; font-weight: 950; letter-spacing: -.055em; margin: 28px 0 18px; }
+.story-copy h1 span { color: #b53d29; }
+.story-copy p { font-size: 15px; line-height: 1.6; font-weight: 550; max-width: 310px; }
+.paper-sticker { position: absolute; border: 2px solid #173f46; padding: 12px 18px; border-radius: 8px; font-weight: 850; box-shadow: 4px 4px 0 #173f46; font-size: 15px; }
+.sticker-yellow { bottom: 95px; left: 35px; background: #ffe684; transform: rotate(-8deg); }
+.sticker-coral { right: 30px; bottom: 35px; background: #ff8069; transform: rotate(5deg); }
+.story-edition { position: absolute; bottom: 25px; left: 30px; font-size: 9px; letter-spacing: .15em; font-weight: 850; background: #fff5d6; padding: 6px; border-radius: 4px; }
+.login-form-side { display: flex; align-items: center; justify-content: center; position: relative; padding: 35px; }
+.login-form-card { width: 100%; max-width: 370px; }
+.login-brand { display: flex; align-items: center; gap: 16px; margin-bottom: 52px; font-size: 13px; line-height: 1.5; }
+.login-brand img { width: 90px; height: auto; background: #173f46; padding: 9px; border-radius: 16px; }
+.form-eyebrow { font-size: 10px; letter-spacing: .13em; font-weight: 850; color: #a4412d; }
+.login-form-card h2 { font-size: 40px; font-weight: 900; letter-spacing: -.045em; line-height: 1.1; margin: 10px 0 14px; }
+.form-intro { font-size: 14px; line-height: 1.7; color: #526962; margin-bottom: 30px; }
+.youth-login-form > label, .password-label label { display: block; font-size: 13px; font-weight: 800; }
+.youth-login-form input { width: 100%; min-height: 52px; border: 1.5px solid #b9c9bf; border-radius: 12px; background: #fffdf8; padding: 14px 16px; color: #173f46; font-size: 14px; outline: none; }
+.youth-login-form > input { margin: 9px 0 22px; }
+.youth-login-form input:focus { border-color: #12665e; box-shadow: 0 0 0 3px #12665e20; }
+.password-label { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 9px; }
+.password-label button { font-size: 11px; color: #12665e; text-decoration: underline; text-underline-offset: 3px; }
+.password-input { position: relative; }
+.password-input input { padding-right: 78px; }
+.password-input button { position: absolute; right: 14px; top: 0; bottom: 0; font-size: 10px; color: #12665e; font-weight: 750; }
+.login-submit { width: 100%; margin-top: 24px; padding: 15px; background: #d64c34; color: #fff; font-size: 15px; font-weight: 850; border: 2px solid #173f46; border-radius: 12px; box-shadow: 4px 4px 0 #173f46; transition: transform .15s, box-shadow .15s; }
+.login-submit:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #173f46; background: #ba3d29; }
+.login-submit:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 #173f46; }
+.login-submit:disabled { opacity: .65; cursor: wait; }
+.login-error { margin-top: 14px; background: #ffe4df; color: #9e2d20; border-left: 3px solid #d64c34; padding: 12px; border-radius: 5px; font-size: 12px; }
+.login-footnote { margin-top: 35px; font-size: 11px; line-height: 1.8; color: #526962; }
+.color-tabs { position: absolute; bottom: 18px; right: 25px; display: flex; gap: 7px; transform: rotate(-5deg); }
+.color-tabs span { width: 24px; height: 9px; border-radius: 2px; background: #f6cd60; }
+.color-tabs span:nth-child(2) { background: #f17d64; }
+.color-tabs span:nth-child(3) { background: #75bda5; }
+.color-tabs span:nth-child(4) { background: #4779ad; }
+.juvenis-login :focus-visible, .juvenis-dashboard :focus-visible { outline: 3px solid #12665e; outline-offset: 4px; }
+
+.juvenis-dashboard { background: #f9f4e8; color: #173f46; }
+.juvenis-dashboard > .pointer-events-none { display: none; }
+.youth-dashboard-heading { position: relative; isolation: isolate; min-height: 240px; padding: 28px; border-radius: 24px; background: #f5d77e; overflow: hidden; align-items: flex-start; }
+.youth-dashboard-heading::after { content: ""; position: absolute; inset: 0 0 0 34%; background: linear-gradient(90deg,#f5d77e,transparent 32%), url('/turma-exploradores.webp') center 52% / cover; z-index: -1; opacity: .88; }
+.dashboard-eyebrow { font-size: 10px; font-weight: 850; letter-spacing: .12em; margin-bottom: 16px; }
+.dashboard-title { font-size: clamp(30px,4vw,48px); line-height: 1.02; font-weight: 900; letter-spacing: -.05em; color: #173f46; }
+.dashboard-title span { color: #aa3825; }
+.youth-dashboard-heading > div:last-child { background: #fffaf0ed; padding: 10px; border-radius: 13px; flex-wrap: wrap; max-width: 310px; }
+.juvenis-dashboard [class*="text-slate-"], .juvenis-dashboard [class~="text-white"] { color: #264e51; }
+.juvenis-dashboard [class~="text-slate-400"], .juvenis-dashboard [class~="text-slate-500"] { color: #5e7470; }
+.juvenis-dashboard [class*="text-purple-"], .juvenis-dashboard [class*="text-fuchsia-"] { color: #17685f; }
+.juvenis-dashboard [class*="text-emerald-"] { color: #12624e; }
+.juvenis-dashboard [class*="text-amber-"] { color: #855413; }
+.juvenis-dashboard [class*="text-red-"] { color: #b5362a; }
+.juvenis-dashboard [class*="border-white/"] { border-color: #cdd8cb; }
+.juvenis-dashboard [class*="border-purple-"], .juvenis-dashboard [class*="border-fuchsia-"] { border-color: #a6cabc; }
+.juvenis-dashboard [class~="bg-white/5"], .juvenis-dashboard [class~="bg-white/10"], .juvenis-dashboard [class*="bg-slate-"] { background-color: #fffdf7; }
+.juvenis-dashboard [class*="from-slate-"], .juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] { background: #fffdf7; border-color: #b8cabe; box-shadow: 0 5px 0 #dce4d5; }
+.juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] > div:first-child { border-top: 6px solid #f0785e; }
+.juvenis-dashboard [class*="bg-purple-"], .juvenis-dashboard [class*="bg-fuchsia-"] { background-color: #e5efe2; }
+.juvenis-dashboard [class*="bg-emerald-"] { background-color: #d9eddb; }
+.juvenis-dashboard [class*="bg-amber-"] { background-color: #fff0b8; }
+.juvenis-dashboard [class*="bg-red-"] { background-color: #ffe4db; }
+.juvenis-dashboard [class*="from-purple-500/"] { background: #e8eddb; }
+.juvenis-dashboard [class*="from-emerald-500/"] { background: #d7ebdf; }
+.juvenis-dashboard [class*="from-amber-500/"] { background: #ffe8a5; }
+.juvenis-dashboard [class*="from-fuchsia-500/"] { background: #f9d8ca; }
+.juvenis-dashboard button[class*="from-purple-600"], .juvenis-dashboard button[class*="from-fuchsia-600"] { background: #14665c; color: #fffdf4; box-shadow: 0 3px 0 #0a4944; }
+.juvenis-dashboard button[class*="from-red-600"] { background: #bc4330; color: white; }
+.juvenis-dashboard input[type="checkbox"] { accent-color: #14665c; }
+.juvenis-dashboard select, .juvenis-dashboard input:not([type="checkbox"]), .juvenis-dashboard textarea { color: #173f46; background: #fffdf7; border-color: #a9c5b8; }
+.juvenis-dashboard option { background: #fffdf7; color: #173f46; }
+.juvenis-dashboard [class*="shadow-2xl"] { box-shadow: 0 6px 0 #173f4612; }
+.juvenis-dashboard [class*="backdrop-blur"] { backdrop-filter: none; }
+.juvenis-dashboard table { background: #fffdf7; }
+.juvenis-dashboard thead { background: #e8eddb; }
+.juvenis-dashboard tr { border-color: #d7dfd2; }
+.juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] h2 { color: #173f46; }
+@media (min-width: 1500px) { .juvenis-login { padding: 35px; gap: 35px; } .login-story { min-height: calc(100svh - 70px); } }
+@media (max-width: 1050px) { .juvenis-login { grid-template-columns: 1.1fr 1fr; padding: 14px; gap: 10px; } .story-copy { padding: 30px 24px; } .story-copy h1 { font-size: 44px; } .login-form-side { padding: 24px; } .sticker-coral { right: 18px; font-size: 12px; } }
+@media (max-width: 800px) {
+  .juvenis-login { display: flex; flex-direction: column; padding: 12px; gap: 0; }
+  .login-story { min-height: 420px; border-radius: 22px; }
+  .story-copy { padding: 25px 22px; max-width: 300px; }
+  .club-label { font-size: 9px; padding: 7px 10px; }
+  .story-copy h1 { font-size: 32px; margin: 18px 0 10px; }
+  .story-copy p { display: none; }
+  .login-scene { object-position: 58% center; }
+  .sticker-yellow { display: none; }
+  .sticker-coral { bottom: 18px; right: 16px; font-size: 10px; padding: 7px 10px; box-shadow: 2px 2px 0 #173f46; }
+  .story-edition { display: none; }
+  .login-form-side { padding: 30px 14px 42px; }
+  .login-brand { display: none; }
+  .login-form-card { max-width: 430px; }
+  .login-form-card h2 { font-size: 33px; }
+  .form-intro { margin-bottom: 22px; font-size: 13px; }
+  .login-footnote { margin-top: 25px; }
+  .youth-dashboard-heading { min-height: 275px; padding: 22px; }
+  .youth-dashboard-heading::after { inset: 0 0 60px 16%; opacity: .55; }
+  .youth-dashboard-heading > div:last-child { margin-top: 16px; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

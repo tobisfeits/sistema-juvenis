@@ -20,7 +20,12 @@ export type VisitaPresenca = {
   trouxe_biblia: boolean;
   trouxe_licao: boolean;
   observacao: string | null;
-  visitante: Visitante;
+  visitante: Visitante | null;
+};
+
+type ResultadoVisitas = {
+  data: (Omit<VisitaPresenca, "visitante"> & { visitante: Visitante | Visitante[] | null })[] | null;
+  error: { message: string } | null;
 };
 
 interface SecaoVisitantesProps {
@@ -33,7 +38,8 @@ export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisita
 
   const [visitasHoje, setVisitasHoje] = useState<VisitaPresenca[]>([]);
   const [todosVisitantes, setTodosVisitantes] = useState<Visitante[]>([]);
-  const [carregando, setCarregando] = useState(false);
+  const [dataCarregada, setDataCarregada] = useState<string | null>(null);
+  const carregando = dataCarregada !== dataSelecionada;
   const [modalAberto, setModalAberto] = useState(false);
 
   // Estados do formulário do modal
@@ -48,26 +54,28 @@ export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisita
   const [salvando, setSalvando] = useState(false);
   const [erroModal, setErroModal] = useState("");
 
-  const carregarVisitas = useCallback(async () => {
-    setCarregando(true);
-    const { data, error } = await supabase
+  const buscarVisitas = useCallback((): PromiseLike<ResultadoVisitas> => supabase
       .from("visitas_presencas")
       .select("id, visitante_id, data_visita, trouxe_biblia, trouxe_licao, observacao, visitante:visitantes(id, nome, data_primeira_visita, classe_faixa, quem_convidou, contato, observacao)")
       .eq("data_visita", dataSelecionada)
-      .order("id", { ascending: true });
+      .order("id", { ascending: true }), [dataSelecionada, supabase]);
 
+  const aplicarVisitas = useCallback(({ data, error }: Awaited<ReturnType<typeof buscarVisitas>>) => {
     if (error) {
       console.error("Erro ao carregar visitas:", error);
     } else {
-      // Cast defensivo para o formato esperado
-      const formatados = (data ?? []).map((row: any) => ({
+      const formatados = (data ?? []).map((row) => ({
         ...row,
         visitante: Array.isArray(row.visitante) ? row.visitante[0] : row.visitante,
-      })) as VisitaPresenca[];
+      }));
       setVisitasHoje(formatados);
     }
-    setCarregando(false);
-  }, [dataSelecionada, supabase]);
+    setDataCarregada(dataSelecionada);
+  }, [dataSelecionada]);
+
+  const carregarVisitas = async () => {
+    aplicarVisitas(await buscarVisitas());
+  };
 
   const carregarTodosVisitantes = useCallback(async () => {
     const { data } = await supabase
@@ -78,15 +86,18 @@ export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisita
   }, [supabase]);
 
   useEffect(() => {
-    carregarVisitas();
-  }, [carregarVisitas]);
+    let ativo = true;
+    buscarVisitas().then((resultado) => {
+      if (ativo) aplicarVisitas(resultado);
+    });
+    return () => { ativo = false; };
+  }, [buscarVisitas, aplicarVisitas]);
 
-  useEffect(() => {
-    if (modalAberto) {
-      carregarTodosVisitantes();
-      setErroModal("");
-    }
-  }, [modalAberto, carregarTodosVisitantes]);
+  const abrirModal = () => {
+    setErroModal("");
+    setModalAberto(true);
+    void carregarTodosVisitantes();
+  };
 
   const alternarBiblia = async (visita: VisitaPresenca) => {
     const novoStatus = !visita.trouxe_biblia;
@@ -221,7 +232,7 @@ export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisita
           </div>
         </div>
         <button
-          onClick={() => setModalAberto(true)}
+          onClick={abrirModal}
           className="rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-fuchsia-500/20 transition hover:scale-[1.02] hover:shadow-xl hover:shadow-purple-500/30 active:scale-[0.98]"
         >
           ➕ Adicionar Visitante
