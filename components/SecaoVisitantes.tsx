@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase";
+import { useSala } from "@/components/SalaProvider";
 
 export type Visitante = {
   id: number;
@@ -34,7 +34,7 @@ interface SecaoVisitantesProps {
 }
 
 export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisitantesProps) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase, sala } = useSala();
 
   const [visitasHoje, setVisitasHoje] = useState<VisitaPresenca[]>([]);
   const [todosVisitantes, setTodosVisitantes] = useState<Visitante[]>([]);
@@ -147,7 +147,7 @@ export function SecaoVisitantes({ dataSelecionada, formatarDataBR }: SecaoVisita
           .insert({
             nome: nomeNovo.trim(),
             data_primeira_visita: dataSelecionada,
-            classe_faixa: "Juvenis",
+            classe_faixa: sala?.nome ?? "",
             quem_convidou: quemConvidou.trim() || null,
             contato: contato.trim() || null,
             observacao: observacao.trim() || null,

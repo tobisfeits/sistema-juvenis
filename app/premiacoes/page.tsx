@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase";
+import { useSala, SeletorSala } from "@/components/SalaProvider";
 import { useDarkMode } from "@/lib/use-dark-mode";
 
 type Juvenil = { id: number; nome: string };
@@ -64,7 +64,7 @@ function medalhaEmoji(pos: number) {
 }
 
 export default function PremiacoesPage() {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
 
   const [juvenis, setJuvenis] = useState<Juvenil[]>([]);
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoRow[]>([]);
@@ -259,6 +259,7 @@ export default function PremiacoesPage() {
       <div className="pointer-events-none absolute inset-0 opacity-[0.05]" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
 
       <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="mb-5"><SeletorSala /></div>
         <header className="mb-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>

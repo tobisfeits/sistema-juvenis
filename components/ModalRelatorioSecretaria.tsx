@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase";
+import { useSala } from "@/components/SalaProvider";
 import type { Juvenil, AvaliacaoRow } from "@/types";
 import { SISTEMA_PONTOS } from "@/types";
 
@@ -41,7 +41,7 @@ export function ModalRelatorioSecretaria({
   juvenis,
   onFechar,
 }: ModalRelatorioSecretariaProps) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
 
   const dataAtual = new Date();
   const mesAtual = String(dataAtual.getMonth() + 1).padStart(2, "0");

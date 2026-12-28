@@ -53,4 +53,14 @@ A chamada agrupa cliques rápidos e serializa as gravações por aluno e sábado
 
 No cartão da lição, use **Planejar aula e escala** para definir professor, apoio, objetivo, materiais, atividades e cinco funções dos alunos. Rascunhos podem ficar incompletos; marcar a aula como pronta exige professor, objetivo e atividades. Alterações simultâneas usam controle de versão e preservam o rascunho quando outro professor já salvou.
 
-O esquema está em `database/planejamento-aulas.sql`. A tabela `equipe_aulas` controla o acesso ao planejamento; novos professores precisam ser incluídos por um administrador do banco. Não há permissão pública nem inclusão de membros pelo aplicativo. A escala é salva no mesmo registro do planejamento.
+O esquema inicial está em `database/planejamento-aulas.sql`, seguido de `database/salas.sql`. A escala é salva no mesmo registro do planejamento, identificado pela sala e pela data.
+
+## Salas e acessos
+
+O sistema compartilha a hospedagem e o banco entre salas. Cada professor é vinculado em `salas_professores`; `administradores` concede acesso a todas as salas. Somente o administrador gerencia salas e vínculos pelo botão **Salas e professores**. Criar um usuário não concede acesso aos alunos: sem vínculo, o painel informa que é necessário aguardar a autorização.
+
+A migração `database/salas.sql` preserva o histórico em Pré-adolescentes, cria Adolescentes vazia, mantém Tobias e Bianca na equipe atual e define Tobias como administrador. Ela cria uma cópia dos dados anteriores em `privado.backup_salas`, sem acesso pela API pública. Executar uma única vez: não é um script idempotente. O programa dos pré-adolescentes permanece exclusivo dessa categoria; os adolescentes planejam aulas por sábado, independentemente da data da chamada.
+
+Todas as seis tabelas de alunos, avaliações, premiações, visitantes, presenças de visitantes e planejamentos têm `sala_id`. O cliente de apresentação inclui o escopo nas consultas e gravações; RLS valida o acesso mesmo quando a API é usada diretamente. Chaves estrangeiras compostas impedem ligar alunos/visitantes de uma sala aos registros de outra. A sala de um registro histórico não pode ser alterada por atualização direta. Transferências de alunos entre salas ainda não estão disponíveis.
+
+Os professores não podem se promover a administrador, adicionar vínculos nem modificar perfis de colegas. Novos acessos devem ser cadastrados em Authentication e depois vinculados à sala pelo administrador; nenhuma senha administrativa é exposta no navegador. O cadastro antigo `equipe_aulas` fica preservado, sem acesso pela API, e não controla mais o planejamento.

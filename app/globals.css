@@ -129,6 +129,7 @@ body {
 .juvenis-dashboard input[type="checkbox"] { accent-color: #14665c; }
 .juvenis-dashboard select, .juvenis-dashboard input:not([type="checkbox"]), .juvenis-dashboard textarea { color: #173f46; background: #fffdf7; border-color: #a9c5b8; }
 .juvenis-dashboard option { background: #fffdf7; color: #173f46; }
+.juvenis-dashboard .acao-sala { color: #fffdf7; background: #14665c; }
 .juvenis-dashboard [class*="shadow-2xl"] { box-shadow: 0 6px 0 #173f4612; }
 .juvenis-dashboard [class*="backdrop-blur"] { backdrop-filter: none; }
 .juvenis-dashboard table { background: #fffdf7; }

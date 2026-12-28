@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase";
+import { useEffect, useRef, useState } from "react";
+import { useSala } from "@/components/SalaProvider";
 import { exibirDataLicao, type Licao } from "@/lib/licoes";
 import { FUNCOES_AULA, planejamentoVazio, validarPlanejamento, type Planejamento } from "@/lib/planejamento";
 import type { Juvenil } from "@/types";
 
 export function PlanejamentoAula({ licao, juvenis, autor, onFechar }: { licao: Licao; juvenis: Juvenil[]; autor: string; onFechar: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase, sala } = useSala();
   const [plano, setPlano] = useState<Planejamento>(() => planejamentoVazio(licao.dataAula));
   const [professores, setProfessores] = useState<{ id: string; nome: string }[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -38,12 +38,13 @@ export function PlanejamentoAula({ licao, juvenis, autor, onFechar }: { licao: L
   useEffect(() => {
     let ativo = true;
     async function carregar() {
+      const membros = await supabase.from("salas_professores").select("professor_id").eq("sala_id", sala?.id ?? "");
       const [aula, equipe] = await Promise.all([
         supabase.from("planejamentos_aula").select("*").eq("data_aula", licao.dataAula).maybeSingle(),
-        supabase.from("profiles").select("id,nome").order("nome"),
+        supabase.from("profiles").select("id,nome").in("id", (membros.data ?? []).map((m: { professor_id: string }) => m.professor_id)).order("nome"),
       ]);
       if (!ativo) return;
-      if (aula.error || equipe.error) { setErro("Não foi possível carregar o planejamento. Tente recarregar."); setCarregado(false); }
+      if (aula.error || equipe.error || membros.error) { setErro("Não foi possível carregar o planejamento. Tente recarregar."); setCarregado(false); }
       else {
         setPlano((aula.data as Planejamento | null) ?? planejamentoVazio(licao.dataAula));
         setProfessores(equipe.data ?? []);
@@ -53,7 +54,7 @@ export function PlanejamentoAula({ licao, juvenis, autor, onFechar }: { licao: L
     }
     void carregar();
     return () => { ativo = false; };
-  }, [licao.dataAula, recarga, supabase]);
+  }, [licao.dataAula, recarga, supabase, sala?.id]);
 
   useEffect(() => {
     const antesDeSair = (evento: BeforeUnloadEvent) => { if (alterado || salvando) { evento.preventDefault(); evento.returnValue = ""; } };
@@ -102,7 +103,7 @@ export function PlanejamentoAula({ licao, juvenis, autor, onFechar }: { licao: L
     <div ref={dialogo} tabIndex={-1} className="fixed inset-0 z-[80] overflow-y-auto bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="titulo-planejamento">
       <div className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 to-slate-950 p-5 shadow-2xl sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-4">
-          <div><p className="text-xs font-bold text-purple-300">Lição {licao.numero} · {exibirDataLicao(licao.dataAula)}</p><h2 id="titulo-planejamento" className="mt-1 text-xl font-black text-white">Planejamento da aula</h2><p className="mt-1 text-sm text-slate-400">{licao.titulo}</p></div>
+          <div><p className="text-xs font-bold text-purple-300">{licao.numero ? `Lição ${licao.numero} · ` : ""}{exibirDataLicao(licao.dataAula)}</p><h2 id="titulo-planejamento" className="mt-1 text-xl font-black text-white">Planejamento da aula</h2><p className="mt-1 text-sm text-slate-400">{licao.titulo}</p></div>
           <button type="button" disabled={salvando} onClick={fechar} className="rounded-xl border border-white/10 px-3 py-2 text-sm" aria-label="Fechar planejamento">✕</button>
         </div>
         {carregando ? <p className="py-8 text-center text-sm text-slate-400">Carregando planejamento…</p> : (

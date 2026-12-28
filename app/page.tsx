@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase";
+import { useSala, SeletorSala } from "@/components/SalaProvider";
 import { resolverEmail, validarSenhaAmigavel } from "@/lib/auth-helpers";
 import { SecaoVisitantes } from "@/components/SecaoVisitantes";
 import { LinhaJuvenilDesktop } from "@/components/LinhaJuvenilDesktop";
@@ -12,6 +12,8 @@ import { CardJuvenilMobile } from "@/components/CardJuvenilMobile";
 import { ModalRelatorioSecretaria } from "@/components/ModalRelatorioSecretaria";
 import { SeletorSabados } from "@/components/SeletorSabados";
 import { FilaChamada } from "@/lib/fila-chamada";
+import { AulaDaSala } from "@/components/AulaDaSala";
+import { GerenciarSalas } from "@/components/GerenciarSalas";
 import { PlanejamentoAula } from "@/components/PlanejamentoAula";
 import type { Licao } from "@/lib/licoes";
 import { LicaoDaSemana } from "@/components/LicaoDaSemana";
@@ -123,7 +125,7 @@ function calcularMedalhas(avaliacoes: AvaliacaoRow[]): Medalha[] {
 /* ================================================================== */
 
 function ModalEsqueciSenha({ onFechar }: { onFechar: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
   const [identificador, setIdentificador] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
@@ -271,7 +273,7 @@ function ModalEsqueciSenha({ onFechar }: { onFechar: () => void }) {
 /* ================================================================== */
 
 function LoginScreen() {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
@@ -343,7 +345,7 @@ function TrocarSenhaScreen({
   profile: Profile;
   onSenhaAlterada?: () => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [erro, setErro] = useState("");
@@ -480,7 +482,7 @@ function SkeletonScreen() {
 /* ================================================================== */
 
 function ModalNovoJuvenil({ onFechar, onSalvo }: { onFechar: () => void; onSalvo: () => void; }) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
   const [nome, setNome] = useState("");
   const [dia, setDia] = useState("");
   const [mes, setMes] = useState("");
@@ -544,7 +546,7 @@ function ModalNovoJuvenil({ onFechar, onSalvo }: { onFechar: () => void; onSalvo
 /* ================================================================== */
 
 function ModalGerenciarJuvenis({ juvenis, onFechar, onAtualizado }: { juvenis: Juvenil[]; onFechar: () => void; onAtualizado: () => void; }) {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase } = useSala();
   const [processando, setProcessando] = useState<number | null>(null);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nomeEdicao, setNomeEdicao] = useState("");
@@ -702,7 +704,8 @@ function ModalAvisoInatividade({ segundos, onContinuar }: { segundos: number; on
 /* ================================================================== */
 
 export default function Home() {
-  const supabase = useMemo(() => createClient(), []);
+  const { supabase, sala, administrador } = useSala();
+  const [modalSalas, setModalSalas] = useState(false);
   const router = useRouter();
 
   const [carregandoAuth, setCarregandoAuth] = useState(true);
@@ -1178,7 +1181,9 @@ export default function Home() {
           </div>
         </header>
 
-        <LicaoDaSemana onPlanejar={setLicaoPlanejamento} />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-3"><SeletorSala podeTrocar={podeNavegar} />{administrador && <button onClick={() => { if (podeNavegar()) setModalSalas(true); }} className="rounded-xl border px-3 py-2 text-sm font-semibold">Salas e professores</button>}</div>
+        {modalSalas && <GerenciarSalas onFechar={() => setModalSalas(false)} />}
+        {sala?.categoria === "pre-adolescentes" ? <LicaoDaSemana onPlanejar={setLicaoPlanejamento} /> : <AulaDaSala onPlanejar={setLicaoPlanejamento} />}
         {licaoPlanejamento && <PlanejamentoAula key={licaoPlanejamento.dataAula} licao={licaoPlanejamento} juvenis={juvenis} autor={userId} onFechar={() => setLicaoPlanejamento(null)} />}
 
         {/* KPIs */}
