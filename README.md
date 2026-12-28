@@ -46,3 +46,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Chamada e planejamento das aulas
+
+A chamada agrupa cliques rápidos e serializa as gravações por aluno e sábado. Só mostra confirmação após o banco devolver a linha salva. Em falhas, reverte o aluno para a última versão confirmada; a navegação de data fica bloqueada enquanto há gravações pendentes.
+
+No cartão da lição, use **Planejar aula e escala** para definir professor, apoio, objetivo, materiais, atividades e cinco funções dos alunos. Rascunhos podem ficar incompletos; marcar a aula como pronta exige professor, objetivo e atividades. Alterações simultâneas usam controle de versão e preservam o rascunho quando outro professor já salvou.
+
+O esquema está em `database/planejamento-aulas.sql`. A tabela `equipe_aulas` controla o acesso ao planejamento; novos professores precisam ser incluídos por um administrador do banco. Não há permissão pública nem inclusão de membros pelo aplicativo. A escala é salva no mesmo registro do planejamento.

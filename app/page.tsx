@@ -11,6 +11,9 @@ import { LinhaJuvenilDesktop } from "@/components/LinhaJuvenilDesktop";
 import { CardJuvenilMobile } from "@/components/CardJuvenilMobile";
 import { ModalRelatorioSecretaria } from "@/components/ModalRelatorioSecretaria";
 import { SeletorSabados } from "@/components/SeletorSabados";
+import { FilaChamada } from "@/lib/fila-chamada";
+import { PlanejamentoAula } from "@/components/PlanejamentoAula";
+import type { Licao } from "@/lib/licoes";
 import { LicaoDaSemana } from "@/components/LicaoDaSemana";
 import { obterSabadoPadrao, formatarSabadoExtenso } from "@/lib/date-helpers";
 import type { Juvenil, AvaliacaoRow, Criterio, Profile, Medalha } from "@/types";
@@ -716,10 +719,13 @@ export default function Home() {
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
   const [modalGerenciarAberto, setModalGerenciarAberto] = useState(false);
   const [modalRelatorioAberto, setModalRelatorioAberto] = useState(false);
+  const [licaoPlanejamento, setLicaoPlanejamento] = useState<Licao | null>(null);
   const [statusSalvamento, setStatusSalvamento] = useState<"salvo" | "salvando" | "erro">("salvo");
   const [ultimoAtualizador, setUltimoAtualizador] = useState<string | null>(null);
   const [todosProfiles, setTodosProfiles] = useState<Record<string, string>>({});
-  const pendenciasCountRef = useRef(0);
+  const dataAtualRef = useRef(dataSelecionada);
+  const dataCarregadaRef = useRef<string | null>(null);
+  const [recarregarChamada, setRecarregarChamada] = useState(0);
 
   const [erroToast, setErroToast] = useState<string | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -757,8 +763,46 @@ export default function Home() {
 
   const avaliacoesRef = useRef<Record<number, AvaliacaoRow>>({});
   const avaliacoesConfirmadasRef = useRef<Record<number, AvaliacaoRow>>({});
-  const timeouts = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
-  const camposPendentes = useRef<Record<number, Set<Criterio>>>({});
+  const [fila] = useState(() => new FilaChamada<AvaliacaoRow>());
+
+  useEffect(() => {
+    fila.configurar({
+    salvar: async (alteracao) => {
+      const { error: criacao } = await supabase.from("avaliacoes").upsert({ juvenil_id: alteracao.juvenilId, data_avaliacao: alteracao.data }, { onConflict: "data_avaliacao,juvenil_id", ignoreDuplicates: true });
+      if (criacao) throw criacao;
+      const { data, error } = await supabase.from("avaliacoes").update({ ...alteracao.campos, atualizado_por: alteracao.autor, atualizado_em: new Date().toISOString() }).eq("juvenil_id", alteracao.juvenilId).eq("data_avaliacao", alteracao.data).select("*").single();
+      if (error || !data) throw error ?? new Error("A gravação não foi confirmada pelo banco.");
+      return data as AvaliacaoRow;
+    },
+    confirmado: (alteracao, resultado) => {
+      if (dataAtualRef.current !== alteracao.data) return;
+      avaliacoesConfirmadasRef.current[alteracao.juvenilId] = { ...resultado };
+      setUltimoAtualizador(alteracao.autor);
+    },
+    falhou: (alteracao, erro) => {
+      console.error("Falha ao salvar chamada:", erro);
+      if (dataAtualRef.current !== alteracao.data) return;
+      const anterior = avaliacoesConfirmadasRef.current[alteracao.juvenilId] ?? criarAvaliacaoVazia(alteracao.juvenilId, alteracao.data);
+      const mapa = { ...avaliacoesRef.current, [alteracao.juvenilId]: anterior };
+      avaliacoesRef.current = mapa;
+      setAvaliacoes(mapa);
+      exibirErro("Não foi possível salvar a alteração. Os dados desse aluno foram revertidos. Tente novamente.");
+    },
+    estado: (pendentes, erros) => setStatusSalvamento(pendentes ? "salvando" : erros ? "erro" : "salvo"),
+    });
+    fila.iniciar();
+    const avisarSaida = (evento: BeforeUnloadEvent) => {
+      if (fila.pendentes) { evento.preventDefault(); evento.returnValue = ""; }
+    };
+    window.addEventListener("beforeunload", avisarSaida);
+    return () => { window.removeEventListener("beforeunload", avisarSaida); fila.encerrar(); };
+  }, [fila, supabase, exibirErro]);
+
+  const podeNavegar = () => {
+    if (!fila.pendentes) return true;
+    exibirErro("Aguarde o salvamento da chamada antes de trocar de data ou sair.");
+    return false;
+  };
 
   useEffect(() => { avaliacoesRef.current = avaliacoes; }, [avaliacoes]);
   useEffect(() => { mostrarAvisoInatividadeRef.current = mostrarAvisoInatividade; }, [mostrarAvisoInatividade]);
@@ -813,7 +857,7 @@ export default function Home() {
   }, [userId, supabase]);
 
   const fazerLogout = async () => {
-    if (!confirm("Deseja realmente sair?")) return;
+    if (!podeNavegar() || !confirm("Deseja realmente sair?")) return;
     await supabase.auth.signOut();
     setProfile(null);
     setUserId(null);
@@ -834,7 +878,7 @@ export default function Home() {
     eventos.forEach((evento) => window.addEventListener(evento, registrarAtividade, { passive: true }));
     intervalRef.current = setInterval(() => {
       const inativo = Date.now() - ultimaAtividade.current;
-      if (inativo >= TEMPO_INATIVIDADE_MS) {
+      if (inativo >= TEMPO_INATIVIDADE_MS && fila.pendentes === 0) {
         supabase.auth.signOut().then(() => { setProfile(null); setUserId(null); });
       } else if (inativo >= TEMPO_INATIVIDADE_MS - TEMPO_AVISO_MS) {
         const restante = Math.max(0, Math.ceil((TEMPO_INATIVIDADE_MS - inativo) / 1000));
@@ -848,7 +892,7 @@ export default function Home() {
       eventos.forEach((evento) => window.removeEventListener(evento, registrarAtividade));
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [profile, supabase]);
+  }, [profile, supabase, fila]);
 
   const carregarJuvenis = useCallback(async () => {
     const { data, error } = await supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo").order("id");
@@ -912,30 +956,33 @@ export default function Home() {
 
   useEffect(() => {
     if (!profile || profile.must_change_password) return;
+    let ativo = true;
+    dataAtualRef.current = dataSelecionada;
+    dataCarregadaRef.current = null;
     async function carregarAvaliacoes() {
       setCarregando(true);
       const { data, error } = await supabase.from("avaliacoes").select("*").eq("data_avaliacao", dataSelecionada);
-      if (error) { console.error("Erro ao buscar avaliações:", error.message, error); exibirErro("Erro ao carregar avaliações da data selecionada."); setCarregando(false); return; }
+      if (!ativo) return;
+      if (error) { exibirErro("Erro ao carregar a chamada. Use Recarregar chamada para tentar novamente."); setCarregando(false); return; }
       const mapa: Record<number, AvaliacaoRow> = {};
       let quemUltimo: string | null = null;
-      (data ?? []).forEach((row: AvaliacaoRow) => {
-        mapa[row.juvenil_id] = row;
-        if (row.atualizado_por) {
-          quemUltimo = row.atualizado_por;
-        }
-      });
+      (data ?? []).forEach((row: AvaliacaoRow) => { mapa[row.juvenil_id] = row; if (row.atualizado_por) quemUltimo = row.atualizado_por; });
       setUltimoAtualizador(quemUltimo);
       avaliacoesRef.current = { ...mapa };
       avaliacoesConfirmadasRef.current = { ...mapa };
+      dataCarregadaRef.current = dataSelecionada;
+      fila.confirmarLeitura();
       setAvaliacoes(mapa);
       setCarregando(false);
     }
-    carregarAvaliacoes();
-  }, [dataSelecionada, profile, supabase, exibirErro]);
+    void carregarAvaliacoes();
+    return () => { ativo = false; };
+  }, [dataSelecionada, profile, supabase, exibirErro, recarregarChamada, fila]);
 
   const juvenisAtivos = useMemo(() => juvenis.filter((j) => j.ativo !== false), [juvenis]);
 
   const alternarCriterio = (juvenilId: number, criterio: Criterio) => {
+    if (!userId || carregando || dataCarregadaRef.current !== dataSelecionada) { exibirErro("Aguarde o carregamento da chamada antes de alterar os dados."); return; }
     const rowAtual = avaliacoesRef.current[juvenilId];
     const base: AvaliacaoRow = rowAtual ?? criarAvaliacaoVazia(juvenilId, dataSelecionada);
     const isPresenca = criterio === "presenca";
@@ -958,54 +1005,12 @@ export default function Home() {
       camposMudados.push(criterio);
     }
 
-    setAvaliacoes((prev) => { const novo = { ...prev, [juvenilId]: novaRow }; avaliacoesRef.current = novo; return novo; });
-
-    if (!camposPendentes.current[juvenilId]) camposPendentes.current[juvenilId] = new Set();
-    camposMudados.forEach((c) => camposPendentes.current[juvenilId].add(c));
-    if (timeouts.current[juvenilId]) clearTimeout(timeouts.current[juvenilId]);
-
-    pendenciasCountRef.current += 1;
-    setStatusSalvamento("salvando");
-
-    const dataAlvo = dataSelecionada;
-    timeouts.current[juvenilId] = setTimeout(async () => {
-      const camposParaSalvar = camposPendentes.current[juvenilId];
-      const rowFinal = avaliacoesRef.current[juvenilId];
-      delete camposPendentes.current[juvenilId];
-      delete timeouts.current[juvenilId];
-      if (!camposParaSalvar || !rowFinal) {
-        pendenciasCountRef.current = Math.max(0, pendenciasCountRef.current - 1);
-        if (pendenciasCountRef.current === 0) setStatusSalvamento("salvo");
-        return;
-      }
-      const updateParcial: Partial<Pick<AvaliacaoRow, Criterio | "atualizado_por">> = {};
-      camposParaSalvar.forEach((c) => { updateParcial[c] = rowFinal[c]; });
-      if (userId) {
-        updateParcial["atualizado_por"] = userId;
-      }
-      const { error: erroUpsert } = await supabase.from("avaliacoes").upsert({ juvenil_id: juvenilId, data_avaliacao: dataAlvo, atualizado_por: userId }, { onConflict: "data_avaliacao,juvenil_id", ignoreDuplicates: true });
-      const { error: erroUpdate } = erroUpsert ? { error: erroUpsert } : await supabase.from("avaliacoes").update(updateParcial).eq("juvenil_id", juvenilId).eq("data_avaliacao", dataAlvo);
-      
-      pendenciasCountRef.current = Math.max(0, pendenciasCountRef.current - 1);
-
-      if (erroUpsert || erroUpdate) {
-        const erroReal = erroUpsert || erroUpdate;
-        console.error("Erro ao salvar avaliação:", erroReal?.message, erroReal);
-        setStatusSalvamento("erro");
-        const estadoAnterior = avaliacoesConfirmadasRef.current[juvenilId] ?? criarAvaliacaoVazia(juvenilId, dataAlvo);
-        setAvaliacoes((prev) => { const novo = { ...prev, [juvenilId]: estadoAnterior }; avaliacoesRef.current = novo; return novo; });
-        const nomeJuvenil = juvenis.find((j) => j.id === juvenilId)?.nome ?? "juvenil";
-        exibirErro(`Falha ao salvar alteração de ${nomeJuvenil}. Os dados foram revertidos.`);
-        return;
-      }
-      avaliacoesConfirmadasRef.current[juvenilId] = { ...rowFinal };
-      if (userId) {
-        setUltimoAtualizador(userId);
-      }
-      if (pendenciasCountRef.current === 0) {
-        setStatusSalvamento("salvo");
-      }
-    }, 600);
+    const mapa = { ...avaliacoesRef.current, [juvenilId]: novaRow };
+    avaliacoesRef.current = mapa;
+    setAvaliacoes(mapa);
+    const campos: Partial<Record<Criterio, boolean>> = {};
+    camposMudados.forEach((campo) => { campos[campo] = novaRow[campo]; });
+    fila.adicionar({ data: dataSelecionada, juvenilId, autor: userId, campos });
   };
 
   const todosPresentes = useMemo(() => {
@@ -1013,54 +1018,20 @@ export default function Home() {
     return juvenisAtivos.every((j) => avaliacoes[j.id]?.presenca === true);
   }, [juvenisAtivos, avaliacoes]);
 
-  const alternarTodosPresentes = async () => {
+  const alternarTodosPresentes = () => {
+    if (!userId || !podeNavegar() || carregando || dataCarregadaRef.current !== dataSelecionada) return;
     const acao = todosPresentes ? "DESMARCAR a presença de TODOS" : "marcar presença de TODOS";
     if (!confirm(`Deseja ${acao} os juvenis ativos neste sábado?`)) return;
-    const ids = juvenisAtivos.map((j) => j.id);
-    if (ids.length === 0) return;
-    const snapshotAvaliacoes = { ...avaliacoesRef.current };
-    const novoMapa: Record<number, AvaliacaoRow> = { ...avaliacoesRef.current };
-    juvenisAtivos.forEach((j) => {
-      const anterior = avaliacoesRef.current[j.id] ?? criarAvaliacaoVazia(j.id, dataSelecionada);
-      if (todosPresentes) {
-        novoMapa[j.id] = { ...anterior, juvenil_id: j.id, data_avaliacao: dataSelecionada, presenca: false, pontualidade: false, participacao: false, estudo_licao: false, verso_aureo: false, biblia: false };
-      } else {
-        novoMapa[j.id] = { ...anterior, juvenil_id: j.id, data_avaliacao: dataSelecionada, presenca: true };
-      }
+    const mapa = { ...avaliacoesRef.current };
+    juvenisAtivos.forEach((juvenil) => {
+      const anterior = mapa[juvenil.id] ?? criarAvaliacaoVazia(juvenil.id, dataSelecionada);
+      const campos = todosPresentes
+        ? { presenca: false, pontualidade: false, participacao: false, estudo_licao: false, verso_aureo: false, biblia: false }
+        : { presenca: true };
+      mapa[juvenil.id] = { ...anterior, ...campos };
+      fila.adicionar({ data: dataSelecionada, juvenilId: juvenil.id, autor: userId, campos });
     });
-    avaliacoesRef.current = novoMapa;
-    setAvaliacoes(novoMapa);
-    setStatusSalvamento("salvando");
-    const { error: erroUpsert } = await supabase.from("avaliacoes").upsert(juvenisAtivos.map((j) => ({ juvenil_id: j.id, data_avaliacao: dataSelecionada })), { onConflict: "data_avaliacao,juvenil_id", ignoreDuplicates: true });
-    if (erroUpsert) {
-      console.error("Erro no upsert em massa:", erroUpsert.message, erroUpsert);
-      setStatusSalvamento("erro");
-      avaliacoesRef.current = snapshotAvaliacoes;
-      setAvaliacoes(snapshotAvaliacoes);
-      exibirErro("Não foi possível atualizar a presença de todos. Verifique sua conexão.");
-      return;
-    }
-    const payloadUpdate: Partial<Pick<AvaliacaoRow, Criterio | "atualizado_por">> = todosPresentes
-      ? { presenca: false, pontualidade: false, participacao: false, estudo_licao: false, verso_aureo: false, biblia: false }
-      : { presenca: true };
-    if (userId) {
-      payloadUpdate["atualizado_por"] = userId;
-    }
-    const { error: erroUpdate } = await supabase.from("avaliacoes").update(payloadUpdate).eq("data_avaliacao", dataSelecionada).in("juvenil_id", ids);
-    if (erroUpdate) {
-      console.error("Erro ao atualizar todos:", erroUpdate.message, erroUpdate);
-      setStatusSalvamento("erro");
-      avaliacoesRef.current = snapshotAvaliacoes;
-      setAvaliacoes(snapshotAvaliacoes);
-      exibirErro("Erro ao salvar presença em massa no banco. Alteração revertida.");
-      return;
-    }
-    setStatusSalvamento("salvo");
-    const { data } = await supabase.from("avaliacoes").select("*").eq("data_avaliacao", dataSelecionada);
-    const mapa: Record<number, AvaliacaoRow> = {};
-    (data ?? []).forEach((row: AvaliacaoRow) => { mapa[row.juvenil_id] = row; });
     avaliacoesRef.current = mapa;
-    avaliacoesConfirmadasRef.current = { ...mapa };
     setAvaliacoes(mapa);
   };
 
@@ -1187,7 +1158,7 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 backdrop-blur">
             <SeletorSabados
               dataSelecionada={dataSelecionada}
-              onSelecionarData={(nova) => setDataSelecionada(nova)}
+              onSelecionarData={(nova) => { if (podeNavegar()) setDataSelecionada(nova); }}
             />
             <button onClick={() => setModalNovoAberto(true)} className="rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-purple-500/20 transition hover:shadow-xl hover:shadow-fuchsia-500/30">
               ➕ Novo Juvenil
@@ -1198,16 +1169,17 @@ export default function Home() {
             <button onClick={() => setModalRelatorioAberto(true)} className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs font-semibold text-purple-200 transition hover:bg-purple-500/20">
               📋 Secretaria
             </button>
-            <Link href="/ranking" prefetch className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
+            <Link onClick={(evento) => { if (!podeNavegar()) evento.preventDefault(); }} href="/ranking" prefetch className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
               🏆 Ranking
             </Link>
-            <Link href="/premiacoes" prefetch className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
+            <Link onClick={(evento) => { if (!podeNavegar()) evento.preventDefault(); }} href="/premiacoes" prefetch className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
               🏅 Premiações
             </Link>
           </div>
         </header>
 
-        <LicaoDaSemana />
+        <LicaoDaSemana onPlanejar={setLicaoPlanejamento} />
+        {licaoPlanejamento && <PlanejamentoAula key={licaoPlanejamento.dataAula} licao={licaoPlanejamento} juvenis={juvenis} autor={userId} onFechar={() => setLicaoPlanejamento(null)} />}
 
         {/* KPIs */}
         <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1294,6 +1266,10 @@ export default function Home() {
           </button>
         </div>
 
+        <div className="mb-3 flex items-center justify-between gap-3 text-xs text-slate-500" aria-live="polite">
+          <span>{carregando ? "Carregando chamada…" : statusSalvamento === "salvando" ? "Gravando alterações. Aguarde antes de trocar de sábado." : "Confira os critérios antes de encerrar a chamada."}</span>
+          <button type="button" onClick={() => { if (podeNavegar()) setRecarregarChamada((valor) => valor + 1); }} className="rounded-xl border border-white/10 px-3 py-2 font-semibold">Recarregar chamada</button>
+        </div>
         {/* Chips de critérios */}
         <section className="mb-4 flex flex-wrap gap-2">
           {CRITERIOS.map((c) => (

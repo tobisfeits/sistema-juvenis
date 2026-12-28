@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { exibirDataLicao, LICOES_2027, obterDataSaoPaulo, obterLicaoDaSemana } from "@/lib/licoes";
+import { exibirDataLicao, LICOES_2027, obterDataSaoPaulo, obterLicaoDaSemana, type Licao } from "@/lib/licoes";
 
 function subscribe(onChange: () => void) {
   const timer = window.setInterval(onChange, 60_000);
@@ -17,7 +17,7 @@ function subscribe(onChange: () => void) {
 const getSnapshot = () => obterDataSaoPaulo(new Date());
 const getServerSnapshot = () => "";
 
-export function LicaoDaSemana() {
+export function LicaoDaSemana({ onPlanejar }: { onPlanejar: (licao: Licao) => void }) {
   const hoje = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [numeroSelecionado, setNumeroSelecionado] = useState<number | null>(null);
   const licaoDaSemana = hoje ? obterLicaoDaSemana(hoje) : null;
@@ -63,6 +63,7 @@ export function LicaoDaSemana() {
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-300">Leia a lição em casa e traga uma descoberta e uma pergunta para compartilhar na classe.</p>
+            <button type="button" onClick={() => onPlanejar(licao)} className="mt-4 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2.5 text-sm font-bold text-white">Planejar aula e escala</button>
             {proxima && (
               <p className="mt-3 rounded-xl border border-purple-400/20 bg-purple-500/10 p-3 text-xs leading-relaxed text-purple-100">Para estudar a partir de hoje: <strong>Lição {proxima.numero} — {proxima.titulo}</strong>. Próxima aula: {exibirDataLicao(proxima.dataAula)}.</p>
             )}
