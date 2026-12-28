@@ -61,6 +61,14 @@ O sistema compartilha a hospedagem e o banco entre salas. Cada professor é vinc
 
 A migração `database/salas.sql` preserva o histórico em Pré-adolescentes, cria Adolescentes vazia, mantém Tobias e Bianca na equipe atual e define Tobias como administrador. Ela cria uma cópia dos dados anteriores em `privado.backup_salas`, sem acesso pela API pública. Executar uma única vez: não é um script idempotente. O programa dos pré-adolescentes permanece exclusivo dessa categoria; os adolescentes planejam aulas por sábado, independentemente da data da chamada.
 
-Todas as seis tabelas de alunos, avaliações, premiações, visitantes, presenças de visitantes e planejamentos têm `sala_id`. O cliente de apresentação inclui o escopo nas consultas e gravações; RLS valida o acesso mesmo quando a API é usada diretamente. Chaves estrangeiras compostas impedem ligar alunos/visitantes de uma sala aos registros de outra. A sala de um registro histórico não pode ser alterada por atualização direta. Transferências de alunos entre salas ainda não estão disponíveis.
+Todas as seis tabelas de alunos, avaliações, premiações, visitantes, presenças de visitantes e planejamentos têm `sala_id`. O cliente de apresentação inclui o escopo nas consultas e gravações; RLS valida o acesso mesmo quando a API é usada diretamente. Chaves estrangeiras compostas impedem ligar alunos/visitantes de uma sala aos registros de outra. A sala de um registro histórico não pode ser alterada por atualização direta.
+
+## Transferência de alunos
+
+Após aplicar `database/transferencia-alunos.sql`, o administrador usa **Gerenciar → Transferir**, escolhe a sala e confirma. O cadastro de origem fica inativo; o destino recebe uma matrícula para a mesma pessoa. No retorno a uma sala anterior, a matrícula existente é reutilizada. Uma pessoa só pode ter uma matrícula ativa, e a operação é atômica: falhas e colisões de nomes não deixam alterações parciais.
+
+Chamadas, premiações e participações anteriores ficam na sala de origem, sem copiar pontos para a nova sala. O estado **Transferido** impede a reativação manual de uma matrícula antiga; para voltar, transfira a matrícula ativa na sala atual. Cada operação registra autor e data em `transferencias_alunos`, consultável apenas pelo administrador. A função pública é invoker e chama uma função privada com verificação de administração antes de qualquer consulta; professores comuns e anônimos não podem transferir.
+
+Os testes de integração do banco estão em `tests/transferencias-banco.sql` e executam dentro de transação revertida. A operação pontual `database/zerar-pontos-2026.sql`, solicitada para encerrar os testes, zera os seis critérios de 2026 e desmarca as premiações daquele ano. Os cadastros e todos os dados a partir de 2027 permanecem intactos.
 
 Os professores não podem se promover a administrador, adicionar vínculos nem modificar perfis de colegas. Novos acessos devem ser cadastrados em Authentication e depois vinculados à sala pelo administrador; nenhuma senha administrativa é exposta no navegador. O cadastro antigo `equipe_aulas` fica preservado, sem acesso pela API, e não controla mais o planejamento.

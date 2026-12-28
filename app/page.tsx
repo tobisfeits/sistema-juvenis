@@ -13,6 +13,7 @@ import { ModalRelatorioSecretaria } from "@/components/ModalRelatorioSecretaria"
 import { SeletorSabados } from "@/components/SeletorSabados";
 import { FilaChamada } from "@/lib/fila-chamada";
 import { AulaDaSala } from "@/components/AulaDaSala";
+import { TransferirAluno } from "@/components/TransferirAluno";
 import { GerenciarSalas } from "@/components/GerenciarSalas";
 import { PlanejamentoAula } from "@/components/PlanejamentoAula";
 import type { Licao } from "@/lib/licoes";
@@ -546,7 +547,9 @@ function ModalNovoJuvenil({ onFechar, onSalvo }: { onFechar: () => void; onSalvo
 /* ================================================================== */
 
 function ModalGerenciarJuvenis({ juvenis, onFechar, onAtualizado }: { juvenis: Juvenil[]; onFechar: () => void; onAtualizado: () => void; }) {
-  const { supabase } = useSala();
+  const { supabase, administrador } = useSala();
+  const [alunoTransferencia, setAlunoTransferencia] = useState<Juvenil | null>(null);
+  const [avisoTransferencia, setAvisoTransferencia] = useState("");
   const [processando, setProcessando] = useState<number | null>(null);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nomeEdicao, setNomeEdicao] = useState("");
@@ -631,17 +634,18 @@ function ModalGerenciarJuvenis({ juvenis, onFechar, onAtualizado }: { juvenis: J
     }
 
     return (
-      <li key={j.id} className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${inativo ? "border-white/5 bg-white/[0.02] opacity-70" : "border-white/10 bg-white/5 hover:border-purple-500/30"}`}>
+      <li key={j.id} className={`flex flex-col items-stretch justify-between gap-2 rounded-xl border px-3 py-2.5 transition sm:flex-row sm:items-center ${inativo ? "border-white/5 bg-white/[0.02] opacity-70" : "border-white/10 bg-white/5 hover:border-purple-500/30"}`}>
         <div className="min-w-0">
           <p className={`truncate text-sm font-semibold ${inativo ? "text-slate-500" : "text-slate-100"}`}>{j.nome}</p>
           <p className="text-[11px] text-slate-500">
             🎂 {j.aniversario_dia && j.aniversario_mes ? `${String(j.aniversario_dia).padStart(2, "0")}/${String(j.aniversario_mes).padStart(2, "0")}` : "Sem aniversário cadastrado"}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           <button onClick={() => iniciarEdicao(j)} className="rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-300 transition hover:bg-purple-500/20">✏️ Editar</button>
+          {administrador && !inativo && <button onClick={() => { setAvisoTransferencia(""); setAlunoTransferencia(j); }} disabled={processando !== null} className="rounded-lg border border-teal-500/30 px-2.5 py-1 text-xs font-semibold">Transferir</button>}
           {inativo ? (
-            <button onClick={() => alternarAtivo(j)} disabled={processando === j.id} className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50">{processando === j.id ? "..." : "Reativar"}</button>
+            <button onClick={() => alternarAtivo(j)} disabled={processando === j.id || !!j.transferido_para} className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50">{j.transferido_para ? "Transferido" : processando === j.id ? "..." : "Reativar"}</button>
           ) : (
             <button onClick={() => alternarAtivo(j)} disabled={processando === j.id} className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 disabled:opacity-50">{processando === j.id ? "..." : "Inativar"}</button>
           )}
@@ -656,11 +660,13 @@ function ModalGerenciarJuvenis({ juvenis, onFechar, onAtualizado }: { juvenis: J
         <div className="flex items-start justify-between border-b border-white/10 p-5">
           <div>
             <h2 className="bg-gradient-to-r from-purple-200 to-fuchsia-300 bg-clip-text text-xl font-black text-transparent">⚙️ Gerenciar Juvenis</h2>
-            <p className="text-xs text-slate-400">Edite, inative ou reative membros da classe</p>
+            <p className="text-xs text-slate-400">Edite os cadastros e acompanhe as mudanças de sala.</p>
           </div>
           <button onClick={onFechar} className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-slate-100" aria-label="Fechar">✕</button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto p-5">
+          {avisoTransferencia && <p role="status" className="mb-4 rounded-xl border border-teal-500/30 p-3 text-sm">{avisoTransferencia}</p>}
+          {alunoTransferencia && <TransferirAluno aluno={alunoTransferencia} onFechar={() => setAlunoTransferencia(null)} onTransferido={(mensagem) => { setAlunoTransferencia(null); setAvisoTransferencia(mensagem); onAtualizado(); }} />}
           <section className="mb-6">
             <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400">✅ Ativos ({ativos.length})</h3>
             <ul className="space-y-2">{ativos.map((j) => renderItemJuvenil(j, false))}</ul>
@@ -898,7 +904,7 @@ export default function Home() {
   }, [profile, supabase, fila]);
 
   const carregarJuvenis = useCallback(async () => {
-    const { data, error } = await supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo").order("id");
+    const { data, error } = await supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo, transferido_para").order("id");
     if (error) { console.error("Erro ao carregar juvenis:", error); exibirErro("Erro ao carregar a lista de juvenis."); return; }
     setJuvenis(data ?? []);
   }, [supabase, exibirErro]);
@@ -906,7 +912,7 @@ export default function Home() {
   useEffect(() => {
     if (!profile || profile.must_change_password) return;
     let ativo = true;
-    const consulta = supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo").order("id");
+    const consulta = supabase.from("juvenis").select("id, nome, aniversario_dia, aniversario_mes, ativo, transferido_para").order("id");
     consulta.then(({ data, error }: { data: Juvenil[] | null; error: { message: string } | null }) => {
       if (!ativo) return;
       if (error) { exibirErro("Erro ao carregar a lista de juvenis."); return; }
@@ -1166,7 +1172,7 @@ export default function Home() {
             <button onClick={() => setModalNovoAberto(true)} className="rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-purple-500/20 transition hover:shadow-xl hover:shadow-fuchsia-500/30">
               ➕ Novo Juvenil
             </button>
-            <button onClick={() => setModalGerenciarAberto(true)} className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
+            <button onClick={() => { if (podeNavegar()) setModalGerenciarAberto(true); }} className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
               ⚙️ Gerenciar
             </button>
             <button onClick={() => setModalRelatorioAberto(true)} className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs font-semibold text-purple-200 transition hover:bg-purple-500/20">

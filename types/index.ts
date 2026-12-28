@@ -6,6 +6,7 @@ export type Juvenil = {
   aniversario_dia: number | null;
   aniversario_mes: number | null;
   ativo: boolean | null;
+  transferido_para?: string | null;
 };
 
 export const SISTEMA_PONTOS = {
