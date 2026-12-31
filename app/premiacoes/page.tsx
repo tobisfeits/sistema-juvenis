@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSala, SeletorSala } from "@/components/SalaProvider";
-import { useDarkMode } from "@/lib/use-dark-mode";
 
 type Juvenil = { id: number; nome: string };
 
@@ -70,7 +69,6 @@ export default function PremiacoesPage() {
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoRow[]>([]);
   const [premiacoes, setPremiacoes] = useState<PremiacaoRow[]>([]);
   const [carregando, setCarregando] = useState(true);
-  const { dark, alternarTema } = useDarkMode();
   const [verificandoAuth, setVerificandoAuth] = useState(true);
   const [logado, setLogado] = useState(false);
 
@@ -277,9 +275,6 @@ export default function PremiacoesPage() {
               <Link href="/ranking" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
                 🏆 Ranking
               </Link>
-              <button onClick={alternarTema} className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur transition hover:bg-white/10">
-                {dark ? "☀️ Claro" : "🌙 Escuro"}
-              </button>
             </div>
           </div>
         </header>

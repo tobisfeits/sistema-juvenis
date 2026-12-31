@@ -1363,11 +1363,11 @@ export default function Home() {
 
       {/* Modal Histórico */}
       {juvenilAberto && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md" onClick={() => setJuvenilAberto(null)}>
+        <div role="dialog" aria-modal="true" aria-labelledby="titulo-historico" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md" onClick={() => setJuvenilAberto(null)}>
           <div className="my-8 w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900 to-slate-950 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 border-b border-white/10 p-5">
               <div>
-                <h2 className="text-xl font-black text-slate-100">{juvenilAberto.nome}</h2>
+                <h2 id="titulo-historico" className="text-xl font-black text-slate-100">{juvenilAberto.nome}</h2>
                 {juvenilAberto.aniversario_dia && juvenilAberto.aniversario_mes && (
                   <p className="text-xs text-slate-400">🎂 Aniversário: {String(juvenilAberto.aniversario_dia).padStart(2, "0")}/{String(juvenilAberto.aniversario_mes).padStart(2, "0")}</p>
                 )}

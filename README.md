@@ -55,6 +55,10 @@ No cartão da lição, use **Planejar aula e escala** para definir professor, ap
 
 O esquema inicial está em `database/planejamento-aulas.sql`, seguido de `database/salas.sql`. A escala é salva no mesmo registro do planejamento, identificado pela sala e pela data.
 
+## Padrão visual
+
+Todas as páginas e janelas compartilham o tema claro Soul+: fundo de papel, textos escuros, cartões suaves e ações em verde. Histórico, secretaria, ranking, premiações, recuperação de senha e telas de acesso usam o mesmo padrão, inclusive quando o aparelho ou uma preferência antiga do navegador está em modo escuro. As antigas opções de alternar tema foram retiradas de ranking e premiações; o manifesto e a barra do aplicativo instalado também usam a cor clara.
+
 ## Salas e acessos
 
 O sistema compartilha a hospedagem e o banco entre salas. Cada professor é vinculado em `salas_professores`; `administradores` concede acesso a todas as salas. Somente o administrador gerencia salas e vínculos pelo botão **Salas e professores**. Criar um usuário não concede acesso aos alunos: sem vínculo, o painel informa que é necessário aguardar a autorização.

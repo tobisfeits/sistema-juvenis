@@ -2,8 +2,9 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f9f4e8;
+  --foreground: #173f46;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -50,7 +51,7 @@ body {
 }
 
 /* Soul+: papel, cor e descobertas. */
-.juvenis-login, .juvenis-dashboard {
+.juvenis-login, .soul-ui {
   --youth-ink: #173f46;
   --youth-teal: #12665e;
   --youth-coral: #d64c34;
@@ -95,47 +96,47 @@ body {
 .color-tabs span:nth-child(2) { background: #f17d64; }
 .color-tabs span:nth-child(3) { background: #75bda5; }
 .color-tabs span:nth-child(4) { background: #4779ad; }
-.juvenis-login :focus-visible, .juvenis-dashboard :focus-visible { outline: 3px solid #12665e; outline-offset: 4px; }
+.juvenis-login :focus-visible, .soul-ui :focus-visible { outline: 3px solid #12665e; outline-offset: 4px; }
 
-.juvenis-dashboard { background: #f9f4e8; color: #173f46; }
-.juvenis-dashboard > .pointer-events-none { display: none; }
+.soul-ui { background: #f9f4e8; color: #173f46; }
+.soul-ui > .pointer-events-none, .soul-ui main > .pointer-events-none { display: none; }
 .youth-dashboard-heading { position: relative; isolation: isolate; min-height: 240px; padding: 28px; border-radius: 24px; background: #f5d77e; overflow: hidden; align-items: flex-start; }
 .youth-dashboard-heading::after { content: ""; position: absolute; inset: 0 0 0 34%; background: linear-gradient(90deg,#f5d77e,transparent 32%), url('/turma-exploradores.webp') center 52% / cover; z-index: -1; opacity: .88; }
 .dashboard-eyebrow { font-size: 10px; font-weight: 850; letter-spacing: .12em; margin-bottom: 16px; }
 .dashboard-title { font-size: clamp(30px,4vw,48px); line-height: 1.02; font-weight: 900; letter-spacing: -.05em; color: #173f46; }
 .dashboard-title span { color: #aa3825; }
 .youth-dashboard-heading > div:last-child { background: #fffaf0ed; padding: 10px; border-radius: 13px; flex-wrap: wrap; max-width: 310px; }
-.juvenis-dashboard [class*="text-slate-"], .juvenis-dashboard [class~="text-white"] { color: #264e51; }
-.juvenis-dashboard [class~="text-slate-400"], .juvenis-dashboard [class~="text-slate-500"] { color: #5e7470; }
-.juvenis-dashboard [class*="text-purple-"], .juvenis-dashboard [class*="text-fuchsia-"] { color: #17685f; }
-.juvenis-dashboard [class*="text-emerald-"] { color: #12624e; }
-.juvenis-dashboard [class*="text-amber-"] { color: #855413; }
-.juvenis-dashboard [class*="text-red-"] { color: #b5362a; }
-.juvenis-dashboard [class*="border-white/"] { border-color: #cdd8cb; }
-.juvenis-dashboard [class*="border-purple-"], .juvenis-dashboard [class*="border-fuchsia-"] { border-color: #a6cabc; }
-.juvenis-dashboard [class~="bg-white/5"], .juvenis-dashboard [class~="bg-white/10"], .juvenis-dashboard [class*="bg-slate-"] { background-color: #fffdf7; }
-.juvenis-dashboard [class*="from-slate-"], .juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] { background: #fffdf7; border-color: #b8cabe; box-shadow: 0 5px 0 #dce4d5; }
-.juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] > div:first-child { border-top: 6px solid #f0785e; }
-.juvenis-dashboard [class*="bg-purple-"], .juvenis-dashboard [class*="bg-fuchsia-"] { background-color: #e5efe2; }
-.juvenis-dashboard [class*="bg-emerald-"] { background-color: #d9eddb; }
-.juvenis-dashboard [class*="bg-amber-"] { background-color: #fff0b8; }
-.juvenis-dashboard [class*="bg-red-"] { background-color: #ffe4db; }
-.juvenis-dashboard [class*="from-purple-500/"] { background: #e8eddb; }
-.juvenis-dashboard [class*="from-emerald-500/"] { background: #d7ebdf; }
-.juvenis-dashboard [class*="from-amber-500/"] { background: #ffe8a5; }
-.juvenis-dashboard [class*="from-fuchsia-500/"] { background: #f9d8ca; }
-.juvenis-dashboard button[class*="from-purple-600"], .juvenis-dashboard button[class*="from-fuchsia-600"] { background: #14665c; color: #fffdf4; box-shadow: 0 3px 0 #0a4944; }
-.juvenis-dashboard button[class*="from-red-600"] { background: #bc4330; color: white; }
-.juvenis-dashboard input[type="checkbox"] { accent-color: #14665c; }
-.juvenis-dashboard select, .juvenis-dashboard input:not([type="checkbox"]), .juvenis-dashboard textarea { color: #173f46; background: #fffdf7; border-color: #a9c5b8; }
-.juvenis-dashboard option { background: #fffdf7; color: #173f46; }
-.juvenis-dashboard .acao-sala { color: #fffdf7; background: #14665c; }
-.juvenis-dashboard [class*="shadow-2xl"] { box-shadow: 0 6px 0 #173f4612; }
-.juvenis-dashboard [class*="backdrop-blur"] { backdrop-filter: none; }
-.juvenis-dashboard table { background: #fffdf7; }
-.juvenis-dashboard thead { background: #e8eddb; }
-.juvenis-dashboard tr { border-color: #d7dfd2; }
-.juvenis-dashboard section[aria-labelledby="titulo-licao-semana"] h2 { color: #173f46; }
+.soul-ui [class*="text-slate-"], .soul-ui [class~="text-white"] { color: #264e51; }
+.soul-ui [class~="text-slate-400"], .soul-ui [class~="text-slate-500"] { color: #5e7470; }
+.soul-ui [class*="text-purple-"], .soul-ui [class*="text-fuchsia-"] { color: #17685f; }
+.soul-ui [class*="text-emerald-"] { color: #12624e; }
+.soul-ui [class*="text-amber-"] { color: #855413; }
+.soul-ui [class*="text-red-"] { color: #b5362a; }
+.soul-ui [class*="border-white/"] { border-color: #cdd8cb; }
+.soul-ui [class*="border-purple-"], .soul-ui [class*="border-fuchsia-"] { border-color: #a6cabc; }
+.soul-ui [class~="bg-white/5"], .soul-ui [class~="bg-white/10"], .soul-ui [class*="bg-slate-"] { background-color: #fffdf7; }
+.soul-ui [class*="from-slate-"], .soul-ui section[aria-labelledby="titulo-licao-semana"] { background: #fffdf7; border-color: #b8cabe; box-shadow: 0 5px 0 #dce4d5; }
+.soul-ui section[aria-labelledby="titulo-licao-semana"] > div:first-child { border-top: 6px solid #f0785e; }
+.soul-ui [class*="bg-purple-"], .soul-ui [class*="bg-fuchsia-"] { background-color: #e5efe2; }
+.soul-ui [class*="bg-emerald-"] { background-color: #d9eddb; }
+.soul-ui [class*="bg-amber-"] { background-color: #fff0b8; }
+.soul-ui [class*="bg-red-"] { background-color: #ffe4db; }
+.soul-ui [class*="from-purple-500/"] { background: #e8eddb; }
+.soul-ui [class*="from-emerald-500/"] { background: #d7ebdf; }
+.soul-ui [class*="from-amber-500/"] { background: #ffe8a5; }
+.soul-ui [class*="from-fuchsia-500/"] { background: #f9d8ca; }
+.soul-ui button[class*="from-purple-600"], .soul-ui button[class*="from-fuchsia-600"] { background: #14665c; color: #fffdf4; box-shadow: 0 3px 0 #0a4944; }
+.soul-ui button[class*="from-red-600"] { background: #bc4330; color: white; }
+.soul-ui input[type="checkbox"] { accent-color: #14665c; }
+.soul-ui select, .soul-ui input:not([type="checkbox"]), .soul-ui textarea { color: #173f46; background: #fffdf7; border-color: #a9c5b8; }
+.soul-ui option { background: #fffdf7; color: #173f46; }
+.soul-ui .acao-sala { color: #fffdf7; background: #14665c; }
+.soul-ui [class*="shadow-2xl"] { box-shadow: 0 6px 0 #173f4612; }
+.soul-ui [class*="backdrop-blur"] { backdrop-filter: none; }
+.soul-ui table { background: #fffdf7; }
+.soul-ui thead { background: #e8eddb; }
+.soul-ui tr { border-color: #d7dfd2; }
+.soul-ui section[aria-labelledby="titulo-licao-semana"] h2 { color: #173f46; }
 @media (min-width: 1500px) { .juvenis-login { padding: 35px; gap: 35px; } .login-story { min-height: calc(100svh - 70px); } }
 @media (max-width: 1050px) { .juvenis-login { grid-template-columns: 1.1fr 1fr; padding: 14px; gap: 10px; } .story-copy { padding: 30px 24px; } .story-copy h1 { font-size: 44px; } .login-form-side { padding: 24px; } .sticker-coral { right: 18px; font-size: 12px; } }
 @media (max-width: 800px) {
@@ -160,3 +161,22 @@ body {
   .youth-dashboard-heading > div:last-child { margin-top: 16px; max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* Tema compartilhado por páginas, formulários e janelas do sistema. */
+.soul-ui main:not(.juvenis-login) { background-color: #f9f4e8; }
+.soul-ui .bg-clip-text { background-image: none; color: #173f46; -webkit-text-fill-color: currentColor; }
+.soul-ui [class*="text-blue-"], .soul-ui [class*="text-cyan-"], .soul-ui [class*="text-sky-"], .soul-ui [class*="text-indigo-"] { color: #245d72; }
+.soul-ui [class*="text-yellow-"] { color: #785017; }
+.soul-ui [class*="text-orange-"] { color: #934121; }
+.soul-ui [class*="text-pink-"], .soul-ui [class*="text-rose-"] { color: #983d59; }
+.soul-ui [class*="bg-pink-"], .soul-ui [class*="bg-rose-"] { background-color: #f9e4e8; }
+.soul-ui [class*="border-pink-"], .soul-ui [class*="border-rose-"] { border-color: #e0b7c3; }
+.soul-ui [class*="text-gray-"] { color: #526962; }
+.soul-ui [class*="border-blue-"], .soul-ui [class*="border-cyan-"], .soul-ui [class*="border-sky-"] { border-color: #abc7cb; }
+.soul-ui [class*="bg-blue-"], .soul-ui [class*="bg-sky-"], .soul-ui [class*="bg-cyan-"] { background-color: #e1eff0; }
+.soul-ui [class*="bg-black/"]:not(.fixed) { background-color: #edf0e5; }
+.soul-ui .fixed[class*="bg-black/"] { background-color: rgb(23 63 70 / .38); }
+.soul-ui .ranking-avatar { background: #d8ebdd; color: #173f46; box-shadow: none; }
+.soul-ui a[class*="from-purple-600"], .soul-ui a[class*="from-fuchsia-600"] { background: #14665c; color: #fffdf7; }
+.soul-ui input::placeholder, .soul-ui textarea::placeholder { color: #637973; opacity: 1; }
+.soul-ui input:focus-visible, .soul-ui select:focus-visible, .soul-ui textarea:focus-visible { outline: 3px solid #12665e; outline-offset: 2px; }

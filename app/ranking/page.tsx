@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSala, SeletorSala } from "@/components/SalaProvider";
-import { useDarkMode } from "@/lib/use-dark-mode";
 
 type Juvenil = { id: number; nome: string };
 
@@ -59,7 +58,6 @@ export default function RankingPage() {
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoRow[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [trimestre, setTrimestre] = useState(trimestreAtual());
-  const { dark, alternarTema } = useDarkMode();
   const [verificandoAuth, setVerificandoAuth] = useState(true);
   const [logado, setLogado] = useState(false);
 
@@ -189,9 +187,6 @@ export default function RankingPage() {
               <Link href="/premiacoes" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
                 🏅 Premiações
               </Link>
-              <button onClick={alternarTema} className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur transition hover:bg-white/10">
-                {dark ? "☀️ Claro" : "🌙 Escuro"}
-              </button>
             </div>
           </div>
 
@@ -268,7 +263,7 @@ export default function RankingPage() {
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="relative">
-                      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-black shadow-lg ${avatarClasses}`}>
+                      <div className={`ranking-avatar flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-black shadow-lg ${avatarClasses}`}>
                         {initials}
                       </div>
                       {(isTop1 || isTop2 || isTop3) && (

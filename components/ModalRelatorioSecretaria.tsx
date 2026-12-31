@@ -194,6 +194,9 @@ export function ModalRelatorioSecretaria({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-secretaria"
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md"
       onClick={onFechar}
     >
@@ -206,7 +209,7 @@ export function ModalRelatorioSecretaria({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-2xl">📋</span>
-              <h2 className="bg-gradient-to-r from-purple-200 via-fuchsia-300 to-amber-200 bg-clip-text text-xl font-black text-transparent">
+              <h2 id="titulo-secretaria" className="bg-gradient-to-r from-purple-200 via-fuchsia-300 to-amber-200 bg-clip-text text-xl font-black text-transparent">
                 Relatório para Secretaria da Escola Sabatina
               </h2>
             </div>

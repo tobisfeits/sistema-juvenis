@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#173f46",
+  themeColor: "#f9f4e8",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Juvenis",
   },
 };
@@ -38,26 +38,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" data-theme="light">
       <head>
         <link rel="apple-touch-icon" href="/soul-em-cristo.png" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var tema = localStorage.getItem('tema-juvenis');
-                var prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (tema === 'dark' || (!tema && prefereEscuro)) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (e) {}
-            `,
-          }}
-        />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`soul-ui ${geistSans.variable} ${geistMono.variable} antialiased`}>
         <SalaProvider>{children}</SalaProvider>
       </body>
     </html>

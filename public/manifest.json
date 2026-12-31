@@ -4,8 +4,8 @@
   "description": "Sistema de Avaliação e Chamada da Classe de Juvenis",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf5e9",
-  "theme_color": "#173f46",
+  "background_color": "#f9f4e8",
+  "theme_color": "#f9f4e8",
   "orientation": "portrait-primary",
   "icons": [
     {
